@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Large or regenerable data (rebuilt by the scripts)
+data/raw/
+data/products.csv
+data/products.parquet
+images/
+features/*.npy
+outputs/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db

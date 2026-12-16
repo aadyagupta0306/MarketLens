@@ -1,0 +1,48 @@
+{
+  "dataset": "Open Food Facts \u2014 filtered subset for MarketLens",
+  "source_homepage": "https://world.openfoodfacts.org/",
+  "source_file": "https://world.openfoodfacts.org/api/v2/search (Open Food Facts search API v2)",
+  "source_extracted_at_utc": "2026-12-08T18:14:23+00:00",
+  "country_filter": "en:united-kingdom",
+  "category_rules": {
+    "Crisps": [
+      "en:potato-crisps",
+      "en:crisps"
+    ],
+    "Snack bars": [
+      "en:protein-bars",
+      "en:cereal-bars",
+      "en:snack-bars"
+    ],
+    "Breakfast cereals": [
+      "en:breakfast-cereals"
+    ],
+    "Biscuits": [
+      "en:biscuits"
+    ],
+    "Chocolate": [
+      "en:chocolates"
+    ]
+  },
+  "n_products": 500,
+  "seed": 42,
+  "image_source": "selected",
+  "licences": {
+    "database": "Open Database License (ODbL) v1.0",
+    "individual_contents": "Database Contents License (DbCL) v1.0",
+    "images": "Creative Commons Attribution-ShareAlike (CC BY-SA); packaging may contain third-party trademarks/copyrighted elements"
+  },
+  "attribution": "Data and images from Open Food Facts (https://world.openfoodfacts.org), contributors to the Open Food Facts database.",
+  "inclusion_rules": [
+    "listed in the country filter and not obsolete",
+    "tagged with at least one target category tag (priority order assigns one group)",
+    "non-empty barcode and product name; duplicates keep the most recently modified record",
+    "has a selected front-of-pack image (front_en preferred, otherwise any front_xx)",
+    "ingredient text of 10+ characters in English ('en') or the product's main language",
+    "ingredient text is not garbled OCR: at least half its words appear in 3+ other products' lists",
+    "energy, fat, carbohydrates, sugars, protein and salt per 100 g all present (missing is never treated as 0)",
+    "plausible values: 0-100 g per 100 g, 0-950 kcal, sugars <= carbs, saturates <= fat, macros sum <= 105 g, declared kcal within 35% of Atwater estimate, no unusual decimal copied across several nutrients (data-entry error)",
+    "image downloads, decodes, is at least 100 px per side and is not blank"
+  ],
+  "built_at_utc": "2026-12-10T11:12:31+00:00"
+}
