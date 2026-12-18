@@ -54,6 +54,8 @@ def flatten_record(rec: dict) -> dict:
         "brand": off_utils.first_brand(rec.get("brands")),
         "category": category,
         "category_tags_matched": "|".join(matched),
+        "market": next((m for tag, m in config.MARKETS.items()
+                        if tag in (rec.get("countries_tags") or [])), "Other"),
         "n_category_groups_matched": sum(
             any(t in matched for t in tags) for tags in config.CATEGORY_RULES.values()),
         "ingredients_text": off_utils.clean_text(ingr),
@@ -339,7 +341,7 @@ def main() -> int:
     cand_meta = json.loads(meta_file.read_text(encoding="utf-8")) if meta_file.exists() else {}
     out["data_version"] = cand_meta.get("extracted_at_utc", "unknown")
 
-    columns = (["product_id", "raster_index", "code", "product_name", "brand", "category",
+    columns = (["product_id", "raster_index", "code", "product_name", "brand", "category", "market",
                 "category_tags_matched", "n_category_groups_matched", "ingredients_text",
                 "ingredients_lang", "ingredients_n"]
                + list(config.NUTRIENTS.values())
@@ -369,7 +371,7 @@ def main() -> int:
             "final_products": int(len(out)),
         },
         "eligible_per_category": {k: int(v) for k, v in available.items()},
-        "final_per_category": {k: int(v) for k, v in out["category"].value_counts().items()},
+        "final_per_market": {k: int(v) for k, v in out["market"].value_counts().items()},
         "exclusion_reasons": dict(reason_counts.most_common()),
         "image_failure_reasons": {k: int(v) for k, v in dl.loc[~dl["ok"], "reason"].value_counts().items()},
         "products_matching_multiple_groups": int((out["n_category_groups_matched"] > 1).sum()),

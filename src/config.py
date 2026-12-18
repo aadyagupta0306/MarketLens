@@ -43,6 +43,9 @@ AWS_IMAGES_BASE_URL = "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/d
 OFF_PRODUCT_URL = "https://world.openfoodfacts.org/product/{code}"
 
 DEFAULT_COUNTRY_TAG = "en:united-kingdom"
+# Markets in priority order: a product sold in several is labelled with the first.
+MARKETS = {"en:united-kingdom": "UK", "en:ireland": "Ireland", "en:united-states": "US",
+           "en:canada": "Canada", "en:australia": "Australia"}
 
 # --------------------------------------------------------------------------- #
 # Categories. Order = priority: a product matching several groups is assigned

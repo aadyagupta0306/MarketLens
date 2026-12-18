@@ -232,12 +232,13 @@ def main() -> int:
                 tag_counts[t] = tag_counts.get(t, 0) + 1
     runs = old_meta.get("runs", [])
     runs.append({"at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                 "country": args.country,
                  "groups": args.groups, "sort": args.sort or "default (popularity)",
                  "per_group": per_group, "new_products": len(products) - n_start,
                  "n_requests": n_requests})
     meta = {
         "source": f"{API_URL} (Open Food Facts search API v2)",
-        "country_tag": f"en:{args.country}",
+        "country_tag": ", ".join(sorted({f"en:{r.get('country', 'united-kingdom')}" for r in runs})),
         "category_tags": config.ALL_CANDIDATE_TAGS,
         "excluded_obsolete": True,
         "runs": runs,
