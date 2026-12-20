@@ -72,20 +72,24 @@ def pca_grid_order(X: np.ndarray, cols: int) -> list[int]:
 
 
 def nn_chain_order(X: np.ndarray, metric: str = "cosine") -> list[int]:
+    """Greedy nearest-neighbour walk. Computes one row of distances per step, so memory stays
+    small even for 10k+ products (no full N x N matrix)."""
     n = len(X)
     if n < 3:
         return list(range(n))
+    X = np.asarray(X, dtype=np.float32)
     if metric == "cosine":
-        D = 1 - X @ X.T
+        current = int(np.argmax(X @ X.sum(0)))           # medoid: highest total similarity
+        dist = lambda i: 1.0 - X @ X[i]
     else:
-        sq = (X ** 2).sum(1)
-        D = np.sqrt(np.clip(sq[:, None] + sq[None, :] - 2 * X @ X.T, 0, None))
-    current = int(np.argmin(D.sum(1)))          # start at the most "central" item (medoid)
+        current = int(np.argmin(((X - X.mean(0)) ** 2).sum(1)))   # closest to the centre
+        dist = lambda i: ((X - X[i]) ** 2).sum(1)
     visited = np.zeros(n, dtype=bool)
     order = [current]
     visited[current] = True
     for _ in range(n - 1):
-        d = np.where(visited, np.inf, D[current])
+        d = dist(current)
+        d[visited] = np.inf
         current = int(np.argmin(d))
         visited[current] = True
         order.append(current)

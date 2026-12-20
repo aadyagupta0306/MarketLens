@@ -169,9 +169,9 @@ class NativeApp:
         nutr = (f"Energy {r.energy_kcal_100g:g} kcal\nFat {r.fat_100g:g} g · Sugar {r.sugars_100g:g} g\n"
                 f"Protein {r.proteins_100g:g} g · Salt {r.salt_100g:g} g")
         grade = str(r.nutriscore_grade or "–").upper()
-        self.sel_text.set_text("\n".join(textwrap.wrap(str(r.product_name), 28)[:3]) +
+        self.sel_text.set_text("\n".join(textwrap.wrap(str(r.product_name), 24)[:3]) +
                                f"\n\n{r.brand or '—'}\n{r.category} · Nutri-Score {grade}\n\n{nutr}\n\n"
-                               + "\n".join(textwrap.wrap("Ingredients: " + str(r.ingredients_text), 34)[:6]))
+                               + "\n".join(textwrap.wrap("Ingredients: " + str(r.ingredients_text), 26)[:7]))
         spec = self.eng.modes[self.feat]
         top = self.eng.top_k(self.sel, self.feat, SIMILAR_K)
         self.similar = top["row"].tolist()

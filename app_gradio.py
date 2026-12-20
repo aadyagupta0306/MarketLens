@@ -25,7 +25,15 @@ from src import grids as G
 from src import landscape as L
 from src.similarity import SimilarityEngine, jaccard
 
+# Load the heavy libraries once, before Gradio starts. Gradio runs several handlers at the
+# same time in separate threads; on Python 3.14 two threads importing scipy at the same
+# moment can deadlock ("_DeadlockError"), so we import them here, in the main thread.
+import scipy.stats  # noqa: E402,F401
+import sklearn.decomposition  # noqa: E402,F401
+import sklearn.manifold  # noqa: E402,F401
+
 ENG = SimilarityEngine.load()
+ENG.top_k(0, "clip", 3)  # warm-up: runs the full similarity path once at startup
 DF = ENG.df
 N = len(ENG)
 COMPARE = ["clip", "colour", "ingredients", "nutrition"]

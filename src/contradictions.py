@@ -144,68 +144,82 @@ def pair_scores(engine: SimilarityEngine, rows: np.ndarray) -> dict[str, np.ndar
 def detect(engine: SimilarityEngine, thresholds: dict | None = None, within_category: bool = True,
            top_per_type: int = 50, exclude_same_brand: bool = False,
            max_per_product: int | None = 3) -> pd.DataFrame:
-    """max_per_product stops one unusual product (e.g. a multipack) filling the whole list."""
+    """Find contradiction pairs. Fast for 10k+ products: pairs are scored and ranked as arrays,
+    and a full record is built only for the pairs that are kept (top_per_type per type).
+    max_per_product stops one unusual product (e.g. a multipack) filling the whole list."""
     th = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
     df = engine.df
     for col in NUTRIENT_LABELS:
         _SPREADS[col] = float(df[col].std()) if col in df and df[col].notna().any() else 1.0
+    brand = df["brand"].fillna("").str.lower().to_numpy()
 
     groups = df.groupby("category").indices if within_category else {"All": np.arange(len(df))}
-    results = []
+    found = {t: [] for t in TYPE_LABELS}          # per type: arrays of flagged pairs, per category
     for cat, rows in groups.items():
         rows = np.asarray(rows)
         if len(rows) < 3:
             continue
         S = pair_scores(engine, rows)
         iu, ju = np.triu_indices(len(rows), k=1)
-        pct = {k: percentile_ranks(v[iu, ju]) for k, v in S.items()}
-        V, I, N = pct["visual"], pct["ingredients"], pct["nutrition"]
-        C = (I + N) / 2
-        low_side = np.minimum(I, N)
         raw = {k: v[iu, ju] for k, v in S.items()}
-
+        del S
+        V, I, N = (percentile_ranks(raw[k]) for k in ("visual", "ingredients", "nutrition"))
+        low_side = np.minimum(I, N)
         candidates = {
             "A": ((V >= th["high"]) & (low_side <= th["low"]), V - low_side),
-            "B": ((V <= th["low"]) & (I >= th["high"]) & (N >= th["high"]), C - V),
+            "B": ((V <= th["low"]) & (I >= th["high"]) & (N >= th["high"]), (I + N) / 2 - V),
             "C": (((I >= th["high"]) & (N <= th["low"])) | ((N >= th["high"]) & (I <= th["low"])),
                   np.abs(I - N)),
         }
         for t, (mask, score) in candidates.items():
-            for p in np.flatnonzero(mask):
-                a, b = rows[iu[p]], rows[ju[p]]
-                results.append({
-                    "type": t, "type_label": TYPE_LABELS[t], "category": cat,
-                    "row_a": int(a), "row_b": int(b),
-                    "product_id_a": df.at[a, "product_id"], "product_id_b": df.at[b, "product_id"],
-                    "name_a": df.at[a, "product_name"], "name_b": df.at[b, "product_name"],
-                    "brand_a": df.at[a, "brand"], "brand_b": df.at[b, "brand"],
-                    "visual_pct": round(float(V[p]), 4), "ingredient_pct": round(float(I[p]), 4),
-                    "nutrition_pct": round(float(N[p]), 4),
-                    "visual_cosine": round(float(raw["visual"][p]), 4),
-                    "ingredient_cosine": round(float(raw["ingredients"][p]), 4),
-                    "nutrition_distance": round(float(-raw["nutrition"][p]), 4),
-                    "disagreement": round(float(score[p]), 4),
-                    "differs_on": ("both" if I[p] <= th["low"] and N[p] <= th["low"]
-                                   else "ingredients" if I[p] <= N[p] else "nutrition"),
-                })
-    out = pd.DataFrame(results)
-    if out.empty:
-        return out
-    same = out["brand_a"].fillna("").str.lower() == out["brand_b"].fillna("").str.lower()
-    out["same_brand"] = same & (out["brand_a"].fillna("") != "")
-    if exclude_same_brand:
-        out = out[~out["same_brand"]]
-    out = out.sort_values(["type", "disagreement"], ascending=[True, False]).reset_index(drop=True)
-    if max_per_product:
-        keep, seen = [], {}
-        for idx, r in out.iterrows():
-            ka, kb = (r["type"], r["row_a"]), (r["type"], r["row_b"])
-            if seen.get(ka, 0) < max_per_product and seen.get(kb, 0) < max_per_product:
-                keep.append(idx)
-                seen[ka] = seen.get(ka, 0) + 1
-                seen[kb] = seen.get(kb, 0) + 1
-        out = out.loc[keep]
-    out = out.groupby("type", group_keys=False).head(top_per_type).reset_index(drop=True)
+            p = np.flatnonzero(mask)
+            if len(p) == 0:
+                continue
+            a, b = rows[iu[p]], rows[ju[p]]
+            same = (brand[a] == brand[b]) & (brand[a] != "")
+            if exclude_same_brand:
+                p, a, b, same = p[~same], a[~same], b[~same], same[~same]
+            found[t].append(pd.DataFrame({
+                "category": cat, "row_a": a, "row_b": b, "same_brand": same,
+                "visual_pct": V[p], "ingredient_pct": I[p], "nutrition_pct": N[p],
+                "visual_cosine": raw["visual"][p], "ingredient_cosine": raw["ingredients"][p],
+                "nutrition_distance": -raw["nutrition"][p], "disagreement": score[p]}))
+
+    kept = []
+    for t, parts in found.items():
+        if not parts:
+            continue
+        cand = pd.concat(parts, ignore_index=True).sort_values("disagreement", ascending=False, kind="stable")
+        seen: dict[int, int] = {}
+        take = []
+        for idx, a, b in zip(cand.index, cand["row_a"].to_numpy(), cand["row_b"].to_numpy()):
+            if max_per_product and (seen.get(a, 0) >= max_per_product or seen.get(b, 0) >= max_per_product):
+                continue
+            take.append(idx)
+            seen[a] = seen.get(a, 0) + 1
+            seen[b] = seen.get(b, 0) + 1
+            if len(take) >= top_per_type:
+                break
+        kept.append(cand.loc[take].assign(type=t))
+    if not kept:
+        return pd.DataFrame()
+    out = pd.concat(kept, ignore_index=True)
+    out["type_label"] = out["type"].map(TYPE_LABELS)
+    for side in ("a", "b"):
+        r = out[f"row_{side}"].to_numpy()
+        out[f"product_id_{side}"] = df["product_id"].to_numpy()[r]
+        out[f"name_{side}"] = df["product_name"].to_numpy()[r]
+        out[f"brand_{side}"] = df["brand"].to_numpy()[r]
+    out["differs_on"] = np.where((out["ingredient_pct"] <= th["low"]) & (out["nutrition_pct"] <= th["low"]), "both",
+                                 np.where(out["ingredient_pct"] <= out["nutrition_pct"], "ingredients", "nutrition"))
+    for col in ("visual_pct", "ingredient_pct", "nutrition_pct", "visual_cosine", "ingredient_cosine",
+                "nutrition_distance", "disagreement"):
+        out[col] = out[col].astype(float).round(4)
+    out = out[["type", "type_label", "category", "row_a", "row_b", "product_id_a", "product_id_b",
+               "name_a", "name_b", "brand_a", "brand_b", "visual_pct", "ingredient_pct", "nutrition_pct",
+               "visual_cosine", "ingredient_cosine", "nutrition_distance", "disagreement", "differs_on",
+               "same_brand"]]
+    out = out.sort_values(["type", "disagreement"], ascending=[True, False], kind="stable").reset_index(drop=True)
     out["explanation"] = [explain(r, df.loc[r["row_a"]], df.loc[r["row_b"]]) for _, r in out.iterrows()]
     return out
 
