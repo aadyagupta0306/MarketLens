@@ -233,7 +233,7 @@ with gr.Blocks(title="MarketLens") as demo:
     pair_table = gr.State(pd.DataFrame())
 
     gr.Markdown("# MarketLens\nDo products that **look** alike actually **contain** and **deliver** the same "
-                f"thing? · {N:,} UK snack products from Open Food Facts", elem_classes="ml-title")
+                f"thing? · {N:,} Snack products from Open Food Facts", elem_classes="ml-title")
 
     with gr.Tab("Explorer"):
         with gr.Row():
