@@ -2,8 +2,8 @@
   "dataset": "Open Food Facts \u2014 filtered subset for MarketLens",
   "source_homepage": "https://world.openfoodfacts.org/",
   "source_file": "https://world.openfoodfacts.org/api/v2/search (Open Food Facts search API v2)",
-  "source_extracted_at_utc": "2026-12-08T18:14:23+00:00",
-  "country_filter": "en:united-kingdom",
+  "source_extracted_at_utc": "2026-12-21T08:19:52+00:00",
+  "country_filter": "en:australia, en:canada, en:ireland, en:united-kingdom, en:united-states",
   "category_rules": {
     "Crisps": [
       "en:potato-crisps",
@@ -24,7 +24,7 @@
       "en:chocolates"
     ]
   },
-  "n_products": 500,
+  "n_products": 11975,
   "seed": 42,
   "image_source": "selected",
   "licences": {
@@ -44,5 +44,5 @@
     "plausible values: 0-100 g per 100 g, 0-950 kcal, sugars <= carbs, saturates <= fat, macros sum <= 105 g, declared kcal within 35% of Atwater estimate, no unusual decimal copied across several nutrients (data-entry error)",
     "image downloads, decodes, is at least 100 px per side and is not blank"
   ],
-  "built_at_utc": "2026-12-10T11:12:31+00:00"
+  "built_at_utc": "2026-12-21T17:30:30+00:00"
 }

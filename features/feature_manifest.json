@@ -3,83 +3,83 @@
     "avg_rgb": {
       "file": "avg_rgb.npy",
       "shape": [
-        500,
+        11975,
         3
       ],
-      "seconds": 4.43,
-      "ms_per_item": 8.86,
-      "file_kb": 6.0,
+      "seconds": 79.55,
+      "ms_per_item": 6.64,
+      "file_kb": 140.5,
       "method": "mean R,G,B of 224x224 image, scaled 0-1",
       "metric": "euclidean",
-      "created_at_utc": "2026-12-10T11:12:38+00:00"
+      "created_at_utc": "2026-12-21T17:37:51+00:00"
     },
     "color_hist": {
       "file": "color_hist.npy",
       "shape": [
-        500,
+        11975,
         512
       ],
-      "seconds": 2.71,
-      "ms_per_item": 5.42,
-      "file_kb": 1000.1,
+      "seconds": 65.2,
+      "ms_per_item": 5.44,
+      "file_kb": 23950.1,
       "method": "cv2.calcHist 8x8x8 RGB on 128x128, L2-normalised",
       "metric": "cosine (equivalently Euclidean on unit vectors)",
-      "created_at_utc": "2026-12-10T11:12:41+00:00"
+      "created_at_utc": "2026-12-21T17:38:57+00:00"
     },
     "clip": {
       "file": "clip_embeddings.npy",
       "shape": [
-        500,
+        11975,
         512
       ],
-      "seconds": 129.93,
-      "ms_per_item": 259.86,
-      "file_kb": 1000.1,
+      "seconds": 1299.25,
+      "ms_per_item": 108.5,
+      "file_kb": 23950.1,
       "model": "open_clip ViT-B-32-quickgelu / openai",
       "device": "cpu",
       "batch_size": 32,
       "metric": "cosine",
-      "created_at_utc": "2026-12-10T11:14:51+00:00"
+      "created_at_utc": "2026-12-21T18:00:36+00:00"
     },
     "ingredients_tfidf": {
       "file": "ingredient_tfidf_lsa.npy",
       "shape": [
-        500,
+        11975,
         256
       ],
-      "seconds": 6.99,
-      "ms_per_item": 13.98,
-      "file_kb": 500.1,
+      "seconds": 42.89,
+      "ms_per_item": 3.58,
+      "file_kb": 11975.1,
       "method": "TF-IDF (1-2 word n-grams, min_df=2) -> TruncatedSVD -> L2",
       "metric": "cosine",
-      "vocabulary_size": 2828,
+      "vocabulary_size": 31354,
       "svd_components": 256,
-      "svd_explained_variance": 0.8607,
-      "created_at_utc": "2026-12-10T11:14:58+00:00"
+      "svd_explained_variance": 0.3876,
+      "created_at_utc": "2026-12-21T18:01:19+00:00"
     },
     "ingredients": {
       "file": "ingredient_embeddings.npy",
       "shape": [
-        500,
+        11975,
         384
       ],
-      "seconds": 18.35,
-      "ms_per_item": 36.7,
-      "file_kb": 750.1,
+      "seconds": 390.26,
+      "ms_per_item": 32.59,
+      "file_kb": 17962.6,
       "model": "sentence-transformers/all-MiniLM-L6-v2",
       "metric": "cosine",
       "note": "text longer than the model's 256-token limit is truncated",
-      "created_at_utc": "2026-12-10T11:15:16+00:00"
+      "created_at_utc": "2026-12-21T18:07:49+00:00"
     },
     "nutrition": {
       "file": "nutrition_features.npy",
       "shape": [
-        500,
+        11975,
         8
       ],
-      "seconds": 0.05,
-      "ms_per_item": 0.1,
-      "file_kb": 15.8,
+      "seconds": 0.11,
+      "ms_per_item": 0.01,
+      "file_kb": 374.3,
       "columns": [
         "energy_kcal_100g",
         "fat_100g",
@@ -94,38 +94,38 @@
       "filled_missing": {
         "energy_kcal_100g": 0,
         "fat_100g": 0,
-        "saturated_fat_100g": 1,
+        "saturated_fat_100g": 116,
         "carbohydrates_100g": 0,
         "sugars_100g": 0,
-        "fiber_100g": 62,
+        "fiber_100g": 1549,
         "proteins_100g": 0,
         "salt_100g": 0
       },
       "mean": {
-        "energy_kcal_100g": 457.6694,
-        "fat_100g": 20.9127,
-        "saturated_fat_100g": 8.211,
-        "carbohydrates_100g": 56.1552,
-        "sugars_100g": 20.7859,
-        "fiber_100g": 6.1756,
-        "proteins_100g": 9.2402,
-        "salt_100g": 0.5571
+        "energy_kcal_100g": 454.7945,
+        "fat_100g": 20.5942,
+        "saturated_fat_100g": 7.6279,
+        "carbohydrates_100g": 57.6875,
+        "sugars_100g": 21.036,
+        "fiber_100g": 5.2398,
+        "proteins_100g": 9.4371,
+        "salt_100g": 0.71
       },
       "std": {
-        "energy_kcal_100g": 80.463,
-        "fat_100g": 11.4778,
-        "saturated_fat_100g": 8.0633,
-        "carbohydrates_100g": 13.4142,
-        "sugars_100g": 16.7053,
-        "fiber_100g": 4.8176,
-        "proteins_100g": 6.527,
-        "salt_100g": 0.6034
+        "energy_kcal_100g": 86.2011,
+        "fat_100g": 11.4049,
+        "saturated_fat_100g": 7.5399,
+        "carbohydrates_100g": 15.0786,
+        "sugars_100g": 17.3105,
+        "fiber_100g": 3.9886,
+        "proteins_100g": 7.6524,
+        "salt_100g": 0.7092
       },
       "method": "z-score per nutrient; distance = Euclidean on z-scores",
-      "created_at_utc": "2026-12-10T11:15:16+00:00"
+      "created_at_utc": "2026-12-21T18:07:49+00:00"
     }
   },
-  "n_products": 500,
+  "n_products": 11975,
   "ids_file": "product_ids.npy",
-  "updated_at_utc": "2026-12-10T11:15:16+00:00"
+  "updated_at_utc": "2026-12-21T18:07:49+00:00"
 }

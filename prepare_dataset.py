@@ -1,6 +1,6 @@
 """Step 2 of the data pipeline: clean, sample, download images, build thumbnails.
 
-Reads data/raw/off_candidates.parquet (made by fetch_off_api.py), applies
+Reads data/raw/off_candidates.parquet (made by fetch_off_subset.py), applies
 transparent inclusion/exclusion rules, draws a reproducible category-balanced
 sample, downloads one front-of-pack image per product, validates it, makes a
 square thumbnail, and writes the cleaned dataset.
@@ -9,11 +9,19 @@ Sampling is stable: every product gets a fixed random rank from hash(seed, barco
 so a larger --n is a SUPERSET of a smaller one and already-downloaded images
 are reused. Re-running never re-downloads images that are already valid.
 
-Usage (venv active):
+Usage (PowerShell, venv active):
     python prepare_dataset.py --n 100                 # validation sample
     python prepare_dataset.py --n 600                 # minimum working dataset
     python prepare_dataset.py --n 2500                # final target
     python prepare_dataset.py --n 100 --no-download   # rebuild from images already on disk
+
+Outputs:
+    data/products.csv, data/products.parquet       cleaned metadata (one row per product)
+    data/dataset_information.json                  provenance, licence, parameters
+    images/product_images/<barcode>.jpg            downloaded images (~400 px)
+    images/thumbnails/<barcode>.jpg                256x256 padded thumbnails
+    outputs/dataset_quality_report.json            counts, exclusions, completeness
+    outputs/exclusion_log.csv, outputs/download_log.csv
 """
 from __future__ import annotations
 
@@ -213,12 +221,14 @@ def main() -> int:
     ap.add_argument("--aws-base-url", default=config.AWS_IMAGES_BASE_URL, help=argparse.SUPPRESS)
     ap.add_argument("--contact", default="", help="your email, added to the User-Agent (recommended by OFF)")
     ap.add_argument("--no-download", action="store_true", help="use only images already on disk")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="parallel downloads (default 1). 4 is a safe speed-up for 10k+ products")
     ap.add_argument("--candidates", default=str(config.CANDIDATES_FILE))
     args = ap.parse_args()
 
     cand_path = Path(args.candidates)
     if not cand_path.exists():
-        print(f"ERROR: {cand_path} not found. Run: python fetch_off_api.py")
+        print(f"ERROR: {cand_path} not found. Run: python fetch_off_subset.py")
         return 1
     unknown = [c for c in args.categories if c not in config.CATEGORY_RULES]
     if unknown:
@@ -275,7 +285,42 @@ def main() -> int:
         old = old[old["ok"].str.lower() == "true"]
         prev = {r["code"]: (r["url"], r["source"]) for r in old.to_dict("records")}
 
-    session = make_session(config.USER_AGENT + (f" ({args.contact})" if args.contact else ""))
+    user_agent = config.USER_AGENT + (f" ({args.contact})" if args.contact else "")
+    session = make_session(user_agent)
+
+    # ---- optional parallel pre-download ----------------------------------- #
+    # Downloads every image the loop below may need, several at a time. The loop then finds
+    # them on disk, so the selection, order and output are exactly the same as with 1 worker.
+    fetched: dict[str, tuple[str, str, str]] = {}     # code -> (url, source, reason)
+    if args.workers > 1 and not args.no_download:
+        import threading
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        local = threading.local()
+        todo = []
+        for cat in args.categories:
+            pool = eligible[eligible["category"] == cat]
+            queue = pool.head(int(np.ceil(target.get(cat, 0) * args.oversample)) + 2)
+            todo += [r for r in queue.to_dict("records")
+                     if not (config.PRODUCT_IMAGES_DIR / f"{r['code']}.jpg").exists()]
+
+        def fetch(row):
+            if not hasattr(local, "session"):
+                local.session = make_session(user_agent)
+            urls = off_utils.front_image_urls(row["code"], row["_front"], args.image_source,
+                                              args.image_base_url, args.aws_base_url)
+            img, url, reason = download_image(local.session, urls, args.delay)
+            source = "aws_raw" if url.startswith(args.aws_base_url) else "off_selected"
+            if img is not None:
+                img.save(config.PRODUCT_IMAGES_DIR / f"{row['code']}.jpg", "JPEG", quality=92)
+            return row["code"], (url, source if img is not None else "", reason)
+
+        print(f"  downloading {len(todo):,} images with {args.workers} workers (images already on disk are reused)")
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
+            futures = [ex.submit(fetch, r) for r in todo]
+            for fut in tqdm(as_completed(futures), total=len(futures), desc="parallel download", unit="img"):
+                code, info = fut.result()
+                fetched[code] = info
+
     log_rows, kept = [], []
     for cat in args.categories:
         pool = eligible[eligible["category"] == cat]
@@ -292,8 +337,10 @@ def main() -> int:
             img, url, reason, source = None, "", "", "cache"
             if img_path.exists():
                 img, reason = load_local_image(img_path)
-                url, source = prev.get(code, ("", "cache"))
-            if img is None and not args.no_download:
+                url, source = fetched[code][:2] if code in fetched else prev.get(code, ("", "cache"))
+            elif code in fetched:                        # parallel download already tried and failed
+                reason = fetched[code][2]
+            if img is None and not args.no_download and code not in fetched:
                 urls = off_utils.front_image_urls(code, row["_front"], args.image_source,
                                                   args.image_base_url, args.aws_base_url)
                 img, url, reason = download_image(session, urls, args.delay)
@@ -371,6 +418,7 @@ def main() -> int:
             "final_products": int(len(out)),
         },
         "eligible_per_category": {k: int(v) for k, v in available.items()},
+        "final_per_category": {k: int(v) for k, v in out["category"].value_counts().items()},
         "final_per_market": {k: int(v) for k, v in out["market"].value_counts().items()},
         "exclusion_reasons": dict(reason_counts.most_common()),
         "image_failure_reasons": {k: int(v) for k, v in dl.loc[~dl["ok"], "reason"].value_counts().items()},
