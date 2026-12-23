@@ -1,11 +1,11 @@
 # ---- Data acquisition and preparation ----
-duckdb>=1.1
 pandas>=2.2
 pyarrow>=17
 numpy>=1.26
 requests>=2.31
 Pillow>=10.4
 tqdm>=4.66
+duckdb>=1.1            # only for the optional fetch_off_subset.py route
 # ---- Features and similarity ----
 torch>=2.5
 torchvision>=0.20
@@ -14,9 +14,9 @@ sentence-transformers>=3.0
 scikit-learn>=1.5
 scipy>=1.13
 opencv-python-headless>=4.10
-# ---- Apps ----
+# ---- Apps and experiments ----
 streamlit>=1.50
-plotly>=5.24
-umap-learn>=0.5        # optional: enables the UMAP map
 gradio>=5.0
+plotly>=5.24
 matplotlib>=3.8
+umap-learn>=0.5        # optional: enables the UMAP map
