@@ -14,7 +14,7 @@ The project was built for the *Visual Intelligence Studio* mini-project at Krea 
 has three interfaces over one shared backend: a native Python desktop window, a Gradio app
 and a Streamlit app.
 
-🎥 **Video walkthrough (≈3 min):** (https://youtu.be/3li5ZuxHRQk)
+🎥 **Video walkthrough (≈3 min):** [Watch on YouTube](https://youtu.be/3li5ZuxHRQk)
 
 ![Streamlit explorer](docs/screenshots/streamlit_explorer.png)
 
@@ -165,6 +165,8 @@ was copied from that output.
 3. **The views agree on the category but pick different products.** The top-10 lists of CLIP and ingredients overlap only about 6%, and colour and CLIP almost not at all.
 4. **Similarity layouts group the grid.** Neighbouring tiles in the same category: random 20%, PCA grid 45%, similarity chain 64%. A colour-sorted grid looks smooth but stays near random (23%).
 5. **Surprise:** the contradiction finder also catches **bad data**. Many of the most extreme pairs turned out to be typing mistakes or ingredient lists in another language.
+
+Full write-up: [report/MarketLens.pdf](report/MarketLens.pdf)
 ---
 
 ## 6. Setup and how to reproduce
