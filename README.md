@@ -14,7 +14,7 @@ The project was built for the *Visual Intelligence Studio* mini-project at Krea 
 has three interfaces over one shared backend: a native Python desktop window, a Gradio app
 and a Streamlit app.
 
-🎥 **Video walkthrough (≈3 min):** _[add YouTube link]_
+🎥 **Video walkthrough (≈3 min):** (https://youtu.be/3li5ZuxHRQk)
 
 ![Streamlit explorer](docs/screenshots/streamlit_explorer.png)
 
@@ -158,16 +158,13 @@ was copied from that output.
 | E5 Weights | What changes as the visual weight goes up or down? |
 | E6 Cost | Extraction time, file sizes, query speed |
 
-**Key findings** _[fill in from `outputs/experiments/summary.md`]_
+**Key findings** (11,975 products; all numbers from `outputs/experiments/summary.md`)
 
-1. _Grids:_ …
-2. _Colour vs CLIP:_ …
-3. _Agreement:_ …
-4. _Contradictions:_ …
-5. _Surprise:_ the contradiction detector also works as a **data-quality detector**. Many extreme pairs turned out to be data-entry errors or ingredient lists in another language.
-
-Full write-up: `report/MarketLens_report.pdf`
-
+1. **Colour barely beats guessing.** Out of each product's 10 most similar products, the share in the same category: colour histogram 25%, average colour 22%, random guess 20%.
+2. **CLIP, ingredients and nutrition each work well, and combined they work best.** Same-category share in the top 10: CLIP 79%, ingredients 83–85%, nutrition 84%, all three combined 90%.
+3. **The views agree on the category but pick different products.** The top-10 lists of CLIP and ingredients overlap only about 6%, and colour and CLIP almost not at all.
+4. **Similarity layouts group the grid.** Neighbouring tiles in the same category: random 20%, PCA grid 45%, similarity chain 64%. A colour-sorted grid looks smooth but stays near random (23%).
+5. **Surprise:** the contradiction finder also catches **bad data**. Many of the most extreme pairs turned out to be typing mistakes or ingredient lists in another language.
 ---
 
 ## 6. Setup and how to reproduce
@@ -175,7 +172,7 @@ Full write-up: `report/MarketLens_report.pdf`
 Tested on Windows with Python 3.14, CPU only (no GPU).
 
 ```cmd
-git clone https://github.com/<your-username>/MarketLens.git
+git clone https://github.com/aadyagupta0306/MarketLens.git
 cd MarketLens
 python -m venv .venv
 .venv\Scripts\activate
@@ -267,7 +264,7 @@ Data and images: **Open Food Facts contributors**, https://world.openfoodfacts.o
 Database: ODbL 1.0 · individual contents: DbCL 1.0 · product images: CC BY-SA.
 Packaging may contain third-party trademarks. See [DATA_LICENSE.md](DATA_LICENSE.md).
 
-Code: _[choose, e.g. MIT]_
+Code: MIT
 
 ---
 
@@ -277,4 +274,4 @@ AI tools were used, as the assignment allows, and every use is logged in [AI_USA
 with what I checked, changed or rejected. All numbers come from code that was run on my own
 machine. None were typed in by hand or generated.
 
-Collaborators: _[none / names]_
+Collaborators: None
